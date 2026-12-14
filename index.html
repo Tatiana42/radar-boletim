@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boletim de Licitações · Schmidt Licitações</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f6f1e3;--card:#fffdf7;--ink:#1d2a28;--mut:#6b746f;--line:#e4dccb;--teal:#0f3b3a;--gold:#e9c46a;--red:#b23a3a}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif}
+header{background:var(--teal);color:#f6f1e3;padding:22px max(4vw,16px)}h1{font:400 clamp(26px,4vw,36px)/1.1 'DM Serif Display',serif}h1 span{color:var(--gold)}
+header p{opacity:.85;font-size:14px;margin-top:4px}
+form{display:grid;grid-template-columns:90px minmax(0,1fr) 110px auto;gap:8px;margin-top:16px}
+input,select,button{font:inherit;border-radius:12px;border:0;padding:.7rem .9rem;min-height:46px}button{background:var(--gold);color:var(--ink);font-weight:700;cursor:pointer}
+main{padding:18px max(4vw,16px) 60px;max-width:1100px;margin:0 auto}
+.st{color:var(--mut);font-size:14px;margin-bottom:12px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar button{background:var(--teal);color:#f6f1e3;font-size:14px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.it b{display:block}.it small{color:var(--mut)}.it p{margin:6px 0;font-size:15px}
+.tg{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:#efe7d4;margin:2px 4px 2px 0}.tg.r{background:#f6d6d6;color:var(--red)}
+.it a{color:var(--teal);font-weight:700;font-size:14px;margin-right:12px}
+@media(max-width:700px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form input#kw{grid-column:1/-1;order:-1}}
+</style></head><body>
+<header><h1>Boletim de <span>Licitações</span></h1><p>Licitações abertas para proposta no PNCP, filtradas pelas palavras-chave. A busca percorre todas as licitações abertas do estado e leva de 1 a 2 minutos.</p>
+<form id="f"><select id="uf"></select><input id="kw" placeholder="Palavras-chave separadas por vírgula" value="tinta, material de construção, material de limpeza"><select id="dias"><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option></select><button>Buscar</button></form></header>
+<main><div class="st" id="st">Escolha o estado e as palavras e toque em Buscar.</div><div class="bar" id="bar" hidden><button id="cp">📋 Copiar boletim pro WhatsApp</button></div><div id="L"></div></main>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const UFS='AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
+$('#uf').innerHTML=UFS.map(u=>`<option ${u==='RS'?'selected':''}>${u}</option>`).join('');
+try{const s=JSON.parse(localStorage.getItem('boletim')||'{}');if(s.uf)$('#uf').value=s.uf;if(s.kw)$('#kw').value=s.kw}catch(e){}
+const brl=n=>n?'R$ '+Number(n).toLocaleString('pt-BR',{maximumFractionDigits:0}):'valor não informado';
+const dt=s=>s?new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const dias=s=>s?Math.ceil((new Date(s)-Date.now())/864e5):null;
+let A=[];
+const card=a=>{const d=dias(a.encerra);return `<div class="it"><b>${esc(a.orgao)}</b><small>${esc(a.cidade)}/${esc(a.uf)} · ${esc(a.modalidade)}</small><p>${esc(a.objeto)}</p>
+   <span class="tg">${esc(brl(a.valor))}</span><span class="tg ${d!=null&&d<=3?'r':''}">propostas até ${esc(dt(a.encerra))}${d!=null?` (${d} dia${d==1?'':'s'})`:''}</span>${(a.palavras||[]).map(p=>`<span class="tg">🔎 ${esc(p)}</span>`).join('')}
+   <div style="margin-top:8px">${/^https:\/\//.test(a.link)?`<a href="${esc(a.link)}" target="_blank" rel="noopener">Ver no PNCP ↗</a>`:''}${/^https?:\/\//.test(a.portal)?`<a href="${esc(a.portal)}" target="_blank" rel="noopener">Portal da disputa ↗</a>`:''}</div></div>`};
+const show=()=>{A.sort((a,b)=>String(a.encerra).localeCompare(String(b.encerra)));$('#bar').hidden=!A.length;$('#L').innerHTML=A.map(card).join('')};
+let busy=false;
+$('#f').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const uf=$('#uf').value,kw=$('#kw').value,ds=$('#dias').value;try{localStorage.setItem('boletim',JSON.stringify({uf,kw}))}catch(e){}
+ A=[];show();let de=1,tot=1,lidas=0,erro='';const B=4;
+ while(de<=tot){$('#st').textContent=`Buscando no PNCP… página ${de} de ${tot>1?tot:'?'} · ${A.length} encontradas até agora`;
+  try{const r=await fetch('/api/boletim?'+new URLSearchParams({uf,kw,dias:ds,de,ate:de+B-1}));const j=await r.json();
+   if(j.erro){erro=j.erro;break}tot=j.totalPaginas||0;lidas+=j.lidas||0;A.push(...(j.achados||[]));show()}
+  catch(err){erro=err.message;break}de+=B}
+ $('#st').textContent=(erro?'⚠️ O PNCP parou de responder ('+erro+'). Mostrando o que deu pra buscar. ':'')+`${A.length} licitação(ões) com essas palavras, entre ${lidas} abertas no ${uf}.`;
+ if(!A.length&&!erro)$('#L').innerHTML='<p class="st">Nada com essas palavras agora. Tente outras palavras ou mais dias.</p>';busy=false};
+$('#cp').onclick=async()=>{const t='📢 *Boletim de Licitações* · '+$('#uf').value+' · '+new Date().toLocaleDateString('pt-BR')+'\n\n'+A.map(a=>`▪️ *${a.orgao}* (${a.cidade}/${a.uf})\n${a.objeto}\n💰 ${brl(a.valor)} · ⏰ até ${dt(a.encerra)}\n${a.link}`).join('\n\n');
+ try{await navigator.clipboard.writeText(t);$('#cp').textContent='✅ Copiado!'}catch(e){$('#cp').textContent='Não deu pra copiar'}setTimeout(()=>$('#cp').textContent='📋 Copiar boletim pro WhatsApp',1800)};
+}
+</script></body></html>
