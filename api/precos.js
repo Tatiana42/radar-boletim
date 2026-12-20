@@ -6,7 +6,7 @@ const pausa = ms => new Promise(r => setTimeout(r, ms));
 const PN = 'https://pncp.gov.br/api/pncp/v1/orgaos/';
 
 async function getJson(url, tent = 0) {
-  const r = await fetch(url, { headers: { accept: 'application/json' } });
+  const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; RadarBoletim/1.0)' } });
   if (r.status === 429 && tent < 3) { await pausa(3000 * (tent + 1)); return getJson(url, tent + 1); }
   if (r.status === 204 || r.status === 404) return null;
   if (!r.ok) throw new Error('PNCP respondeu ' + r.status);
@@ -62,6 +62,6 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=172800');
     res.status(200).json({ q, uf, pag, total: (busca && busca.total) || 0, compras: abertas, precos });
   } catch (e) {
-    res.status(502).json({ erro: e.message, precos });
+    res.status(502).json({ erro: e.message + (e.cause ? ' (' + (e.cause.code || e.cause.message || '') + ')' : ''), precos });
   }
 };
