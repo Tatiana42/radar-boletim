@@ -25,7 +25,9 @@ module.exports = async (req, res) => {
   let pag = de, total = de, lidas = 0;
   try {
     while (pag <= Math.min(total, ate) && Date.now() - inicio < 50000) {
-      const j = await pagina({ dataFinal: ymd(fim), uf, pagina: pag, tamanhoPagina: 50 });
+      const pp = { dataFinal: ymd(fim), uf, pagina: pag, tamanhoPagina: 50 };
+      if (/^\d+$/.test(String(q.mod || ''))) pp.codigoModalidadeContratacao = String(q.mod);
+      const j = await pagina(pp);
       total = j.totalPaginas || 0;
       for (const c of j.data || []) {
         lidas++;

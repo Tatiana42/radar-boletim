@@ -7,7 +7,7 @@
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif}
 header{background:var(--teal);color:#f6f1e3;padding:22px max(4vw,16px)}h1{font:400 clamp(26px,4vw,36px)/1.1 'DM Serif Display',serif}h1 span{color:var(--gold)}
 header p{opacity:.85;font-size:14px;margin-top:4px}
-form{display:grid;grid-template-columns:90px minmax(0,1fr) 150px auto;gap:8px;margin-top:16px}
+form{display:grid;grid-template-columns:90px minmax(0,1fr) 150px 190px auto;gap:8px;margin-top:16px}
 input,select,button{font:inherit;border-radius:12px;border:0;padding:.7rem .9rem;min-height:46px}button{background:var(--gold);color:var(--ink);font-weight:700;cursor:pointer}
 main{padding:18px max(4vw,16px) 60px;max-width:1100px;margin:0 auto}
 .st{color:var(--mut);font-size:14px;margin-bottom:12px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -24,7 +24,7 @@ main{padding:18px max(4vw,16px) 60px;max-width:1100px;margin:0 auto}
 .atas{margin-top:8px;display:grid;gap:4px}.atas a{font-weight:600;font-size:13px}.noata{font-size:13px;color:var(--mut)}
 </style></head><body>
 <header><h1>Boletim de <span>Licitações</span></h1><p>Licitações abertas para proposta no PNCP, filtradas pelas palavras-chave. A busca percorre todas as licitações abertas do estado e leva de 1 a 2 minutos.</p>
-<form id="f"><select id="uf"></select><input id="kw" placeholder="Palavras-chave separadas por vírgula" value="tinta, material de construção, material de limpeza"><select id="dias"><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option></select><select id="dias2" hidden><option value="30">últimos 30 dias</option><option value="60" selected>últimos 60 dias</option><option value="90">últimos 90 dias</option></select><button>Buscar</button></form></header>
+<form id="f"><select id="uf"></select><input id="kw" placeholder="Palavras-chave separadas por vírgula" value="tinta, material de construção, material de limpeza"><select id="dias"><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option></select><select id="dias2" hidden><option value="30">últimos 30 dias</option><option value="60" selected>últimos 60 dias</option><option value="90">últimos 90 dias</option></select><select id="mod"><option value="">Todas as modalidades</option><option value="8">Só dispensas</option><option value="6">Só pregão eletrônico</option></select><button>Buscar</button></form></header>
 <main><nav class="tb" id="tb"><button data-m="ab" class="on">🔎 Abertas para proposta</button><button data-m="enc">📄 Encerradas com ata (achar inabilitadas)</button><button data-m="pr">💰 Histórico de preços</button></nav><p class="st" id="hint">Licitações abertas agora, para mandar no boletim.</p><div class="st" id="st">Escolha o estado e as palavras e toque em Buscar.</div><div class="bar" id="bar" hidden><button id="cp">📋 Copiar boletim pro WhatsApp</button></div><div id="L"></div></main>
 <script>
 {
@@ -45,7 +45,7 @@ const cardE=a=>`<div class="it"><b>${esc(a.orgao)}</b><small>${esc(a.cidade)}/${
    <div style="margin-top:8px"><a href="${esc(a.link)}" target="_blank" rel="noopener">Ver no PNCP ↗</a>${/^https?:\/\//.test(a.portal)?`<a href="${esc(a.portal)}" target="_blank" rel="noopener">Portal da disputa ↗</a>`:''}</div></div>`;
 let M='ab';
 $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;M=b.dataset.m;$('#tb').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
- $('#dias').hidden=M!=='ab';$('#dias2').hidden=M!=='enc';$('#kw').placeholder=M==='pr'?'Produto ou serviço (ex.: tinta acrílica 18 litros)':'Palavras-chave separadas por vírgula';if(M==='pr'){$('#kw').dataset.old=$('#kw').value;$('#kw').value=localStorage.getItem('precoQ')||''}else if($('#kw').dataset.old!=null){$('#kw').value=$('#kw').dataset.old;delete $('#kw').dataset.old}A=[];show();$('#st').textContent='Escolha o estado e as palavras e toque em Buscar.';
+ $('#dias').hidden=M!=='ab';$('#mod').hidden=M==='pr';$('#mod').options[0].hidden=M==='enc';if(M==='enc'&&!$('#mod').value)$('#mod').value='6';$('#dias2').hidden=M!=='enc';$('#kw').placeholder=M==='pr'?'Produto ou serviço (ex.: tinta acrílica 18 litros)':'Palavras-chave separadas por vírgula';if(M==='pr'){$('#kw').dataset.old=$('#kw').value;$('#kw').value=localStorage.getItem('precoQ')||''}else if($('#kw').dataset.old!=null){$('#kw').value=$('#kw').dataset.old;delete $('#kw').dataset.old}A=[];show();$('#st').textContent='Escolha o estado e as palavras e toque em Buscar.';
  $('#hint').textContent=M==='pr'?'Quanto os órgãos públicos pagaram de verdade (valor homologado) por um produto ou serviço. Use para calcular o preço da proposta. Seja específico: "tinta acrílica 18 litros" traz resultado melhor que só "tinta".':M==='ab'?'Licitações abertas agora, para mandar no boletim.':'Pregões eletrônicos já encerrados, com as atas publicadas. Abra a ata e procure "inabilitada" ou "desclassificada": quem perdeu por documento é um ótimo cliente para a assessoria.'};
 const med=v=>{const s=[...v].sort((a,b)=>a-b),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 const brc=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -56,7 +56,7 @@ let busy=false;
 $('#f').onsubmit=async e=>{e.preventDefault();if(busy)return;if(M==='pr')return buscaP();busy=true;const uf=$('#uf').value,kw=$('#kw').value,ds=$('#dias').value;try{localStorage.setItem('boletim',JSON.stringify({uf,kw}))}catch(e){}
  A=[];show();let de=1,tot=1,lidas=0,erro='';const B=4;
  while(de<=tot){$('#st').textContent=`Buscando no PNCP… página ${de} de ${tot>1?tot:'?'} · ${A.length} encontradas até agora`;
-  try{const r=await fetch((M==='ab'?'/api/boletim?':'/api/encerradas?')+new URLSearchParams({uf,kw,dias:M==='ab'?ds:$('#dias2').value,de,ate:de+B-1}));const j=await r.json();
+  try{const r=await fetch((M==='ab'?'/api/boletim?':'/api/encerradas?')+new URLSearchParams({uf,kw,dias:M==='ab'?ds:$('#dias2').value,de,ate:de+B-1,mod:$('#mod').value||(M==='enc'?'6':'')}));const j=await r.json();
    if(j.erro){erro=j.erro;break}tot=j.totalPaginas||0;lidas+=j.lidas||0;A.push(...(j.achados||[]));show()}
   catch(err){erro=err.message;break}de+=B}
  $('#st').textContent=(erro?'⚠️ O PNCP parou de responder ('+erro+'). Mostrando o que deu pra buscar. ':'')+(M==='ab'?`${A.length} licitação(ões) com essas palavras, entre ${lidas} abertas no ${uf}.`:`${A.length} pregão(ões) encerrado(s) com essas palavras, entre ${lidas} publicados no ${uf} · ${A.filter(a=>a.atas.length).length} com ata no PNCP.`);
