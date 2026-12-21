@@ -21,8 +21,8 @@ const palavras = s => sem(s).split(/\s+/).filter(w => w.length > 2 && !PARA.has(
 async function lista(q, orgao, uf, res) {
   const pq = palavras(q), po = palavras(orgao), cnpj = String(orgao).replace(/\D/g, '');
   const grupos = new Map(); let lidas = 0;
-  for (let pag = 1; pag <= 8; pag++) {
-    const p = { q: (q + ' ' + (cnpj.length === 14 ? '' : orgao)).trim(), tipos_documento: 'edital', ordenacao: '-data', pagina: pag, tam_pagina: 50, status: 'encerradas' };
+  for (let pag = 1; pag <= 12; pag++) {
+    const p = { q: (q + ' ' + (cnpj.length === 14 ? '' : orgao)).trim(), tipos_documento: 'edital', ordenacao: '-data', pagina: pag, tam_pagina: 20, status: 'encerradas' };
     if (uf) p.ufs = uf;
     const j = await getJson('https://pncp.gov.br/api/search/?' + new URLSearchParams(p));
     const its = (j && j.items) || [];
@@ -41,8 +41,8 @@ async function lista(q, orgao, uf, res) {
       grupos.set(i.orgao_cnpj, g);
     }
     const cheio = [...grupos.values()].some(g => g.processos.length >= 4);
-    if (its.length < 50 || cheio) break;
-    await pausa(400);
+    if (its.length < 20 || cheio) break;
+    await pausa(250);
   }
   const orgaos = [...grupos.values()].sort((a, b) => b.processos.length - a.processos.length).slice(0, 5);
   res.setHeader('Cache-Control', 's-maxage=43200, stale-while-revalidate=86400');

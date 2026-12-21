@@ -30,7 +30,8 @@ async function carregar() {
   if (memo && Date.now() - memo.t < 6 * 3600e3) return memo;
   const pk = await (await fetch(CKAN, { headers: UA })).json();
   const rs = ((pk.result && pk.result.resources) || []).filter(r => /xlsx/i.test(r.format || r.url) && /capag/i.test(r.url));
-  rs.sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')));
+  const quando = r => String(r.last_modified || r.created || '');
+  rs.sort((a, b) => quando(b).localeCompare(quando(a)));
   const r = rs[0]; if (!r) throw new Error('planilha da CAPAG não encontrada');
   const buf = Buffer.from(await (await fetch(r.url, { headers: UA })).arrayBuffer());
   const get = zipEntries(buf);
