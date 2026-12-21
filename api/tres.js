@@ -7,7 +7,9 @@ const PN = 'https://pncp.gov.br/api/pncp/v1/orgaos/';
 const PARA = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'para', 'com']);
 
 async function getJson(url, tent = 0) {
-  const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; RadarBoletim/1.0)' } });
+  let r;
+  try { r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; RadarBoletim/1.0)' } }); }
+  catch (e) { if (tent < 2) { await pausa(1500); return getJson(url, tent + 1); } throw e; }
   if (r.status === 429 && tent < 3) { await pausa(3000 * (tent + 1)); return getJson(url, tent + 1); }
   if (r.status === 204 || r.status === 404) return null;
   if (!r.ok) throw new Error('PNCP respondeu ' + r.status);
@@ -19,8 +21,8 @@ const palavras = s => sem(s).split(/\s+/).filter(w => w.length > 2 && !PARA.has(
 async function lista(q, orgao, uf, res) {
   const pq = palavras(q), po = palavras(orgao), cnpj = String(orgao).replace(/\D/g, '');
   const grupos = new Map(); let lidas = 0;
-  for (let pag = 1; pag <= 5; pag++) {
-    const p = { q: (q + ' ' + (cnpj.length === 14 ? '' : orgao)).trim(), tipos_documento: 'edital', ordenacao: '-data', pagina: pag, tam_pagina: 100, status: 'encerradas' };
+  for (let pag = 1; pag <= 8; pag++) {
+    const p = { q: (q + ' ' + (cnpj.length === 14 ? '' : orgao)).trim(), tipos_documento: 'edital', ordenacao: '-data', pagina: pag, tam_pagina: 50, status: 'encerradas' };
     if (uf) p.ufs = uf;
     const j = await getJson('https://pncp.gov.br/api/search/?' + new URLSearchParams(p));
     const its = (j && j.items) || [];
@@ -39,7 +41,7 @@ async function lista(q, orgao, uf, res) {
       grupos.set(i.orgao_cnpj, g);
     }
     const cheio = [...grupos.values()].some(g => g.processos.length >= 4);
-    if (its.length < 100 || cheio) break;
+    if (its.length < 50 || cheio) break;
     await pausa(400);
   }
   const orgaos = [...grupos.values()].sort((a, b) => b.processos.length - a.processos.length).slice(0, 5);

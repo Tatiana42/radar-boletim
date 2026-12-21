@@ -6,7 +6,9 @@ const pausa = ms => new Promise(r => setTimeout(r, ms));
 const PN = 'https://pncp.gov.br/api/pncp/v1/orgaos/';
 
 async function getJson(url, tent = 0) {
-  const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; RadarBoletim/1.0)' } });
+  let r;
+  try { r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; RadarBoletim/1.0)' } }); }
+  catch (e) { if (tent < 2) { await pausa(1500); return getJson(url, tent + 1); } throw e; }
   if (r.status === 429 && tent < 3) { await pausa(3000 * (tent + 1)); return getJson(url, tent + 1); }
   if (r.status === 204 || r.status === 404) return null;
   if (!r.ok) throw new Error('PNCP respondeu ' + r.status);
