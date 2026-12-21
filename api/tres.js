@@ -30,7 +30,7 @@ async function lista(q, orgao, uf, res) {
       const okOrg = cnpj.length === 14 ? i.orgao_cnpj === cnpj : po.every(w => nome.includes(w));
       const okObj = pq.some(w => sem(i.description).includes(w));
       if (!okOrg || !okObj) continue;
-      const g = grupos.get(i.orgao_cnpj) || { cnpj: i.orgao_cnpj, orgao: i.orgao_nome, cidade: i.municipio_nome, uf: i.uf, processos: [] };
+      const g = grupos.get(i.orgao_cnpj) || { cnpj: i.orgao_cnpj, orgao: i.orgao_nome, cidade: i.municipio_nome, uf: i.uf, ibge: i.codigo_ibge || '', esfera: i.esfera_id || '', processos: [] };
       if (g.processos.length < 4) g.processos.push({
         ano: i.ano, seq: i.numero_sequencial, numero: i.numero, titulo: i.title, objeto: i.description,
         modalidade: i.modalidade_licitacao_nome, data: i.data_publicacao_pncp, valor: i.valor_global || 0,

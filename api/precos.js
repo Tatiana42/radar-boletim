@@ -52,7 +52,7 @@ module.exports = async (req, res) => {
             estimado: i.valorUnitarioEstimado || 0, homologado: unit,
             fornecedor: r.nomeRazaoSocialFornecedor || '', cnpjFornecedor: r.niFornecedor || '', porte: r.porteFornecedorNome || '',
             data: r.dataResultado || c.data_publicacao_pncp || '',
-            orgao: c.orgao_nome || '', cidade: c.municipio_nome || '', uf: c.uf || '',
+            orgao: c.orgao_nome || '', cidade: c.municipio_nome || '', uf: c.uf || '', ibge: c.codigo_ibge || '', esfera: c.esfera_id || '',
             link: `https://pncp.gov.br/app/editais/${cnpj}/${ano}/${seq}`
           });
         }

@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
             .map(a => ({ titulo: a.titulo, tipo: a.tipoDocumentoNome, url: a.url }));
         } catch (e) { /* segue sem atas */ }
         achados.push({
-          id: c.numeroControlePNCP, orgao: o.razaoSocial, cidade: u.municipioNome, uf: u.ufSigla,
+          id: c.numeroControlePNCP, orgao: o.razaoSocial, cidade: u.municipioNome, uf: u.ufSigla, ibge: u.codigoIbge || '', esfera: o.esferaId || '',
           objeto: obj, valor: c.valorTotalEstimado || 0, homologado: c.valorTotalHomologado || 0,
           situacao: c.situacaoCompraNome, encerrou: c.dataEncerramentoProposta, palavras: hit, atas,
           link: `https://pncp.gov.br/app/editais/${o.cnpj}/${c.anoCompra}/${c.sequencialCompra}`,

@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
         const o = c.orgaoEntidade || {}, u = c.unidadeOrgao || {};
         achados.push({
           id: c.numeroControlePNCP,
-          orgao: o.razaoSocial, cidade: u.municipioNome, uf: u.ufSigla,
+          orgao: o.razaoSocial, cidade: u.municipioNome, uf: u.ufSigla, ibge: u.codigoIbge || '', esfera: o.esferaId || '',
           objeto: obj, valor: c.valorTotalEstimado || 0,
           modalidade: c.modalidadeNome, encerra: c.dataEncerramentoProposta,
           palavras: hit,
