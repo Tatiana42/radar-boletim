@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
       if (!cnpj || !ano || !seq) continue;
       abertas++;
       let itens = [];
-      try { itens = (await getJson(`${PN}${cnpj}/compras/${ano}/${seq}/itens?pagina=1&tamanhoPagina=100`)) || []; } catch (e) { continue; }
+      try { for (let ip = 1; ip <= 5; ip++) { const pg = (await getJson(`${PN}${cnpj}/compras/${ano}/${seq}/itens?pagina=${ip}&tamanhoPagina=100`)) || []; itens.push(...pg); if (pg.length < 100 || Date.now() - t0 > 40000) break; } } catch (e) { if (!itens.length) continue; }
       const bons = itens.filter(i => {
         const d = sem(i.descricao);
         return palavras.every(w => d.includes(w)) && i.temResultado !== false;

@@ -54,7 +54,7 @@ async function detalhe(det, q, res) {
   if (!cnpj || !ano || !seq) return res.status(400).json({ erro: 'processo inválido' });
   const base = `${PN}${cnpj}/compras/${ano}/${seq}`, pq = palavras(q), t0 = Date.now();
   const [compra, arqs, itens] = await Promise.all([
-    getJson(base).catch(() => null), getJson(base + '/arquivos').catch(() => []), getJson(base + '/itens?pagina=1&tamanhoPagina=200').catch(() => [])
+    getJson(base).catch(() => null), getJson(base + '/arquivos').catch(() => []), (async () => { const all = []; for (let ip = 1; ip <= 5; ip++) { const pg = (await getJson(base + `/itens?pagina=${ip}&tamanhoPagina=100`).catch(() => null)) || []; all.push(...pg); if (pg.length < 100) break; } return all; })()
   ]);
   const docs = (arqs || []).filter(a => /^https:\/\//.test(a.url || '')).map(a => ({ titulo: a.titulo || a.tipoDocumentoNome, tipo: a.tipoDocumentoNome || '', url: a.url }));
   let lista = (itens || []).filter(i => i.temResultado !== false);
